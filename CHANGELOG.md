@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-11-11 — 5h / Weekly 额度云端回退
+
+- 保留 Kimi Code CLI 本地接口为首选数据源，并通过 `quota.source=kimi-code` 标识；原有取数方式不变
+- CLI 未启动或本地接口失败时，自动改用 Kimi Work 云端 `GetSubscriptionStats` 的 `ratelimitCode5h` / `ratelimitCode7d`，返回 `quota.source=kimi-work`
+- 月度额度与 5h / Weekly 回退共用云端请求函数，每次聚合共享同一云端响应，避免重复请求；云端凭据不可用时保持原有降级行为
+
 ## 2026-09-29 — EVA 原版同步率复刻、状态告警与双模式
 
 > 本节取代 09-28 晚的 syncAlign 动态对齐方案（设计分叉收敛到今日版本：静态对齐 + 去伪测量；动态对齐思想可取，需要时可移植到织带版）

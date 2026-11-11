@@ -60,14 +60,14 @@ DEV 驱动波形的三层表现：
 | 数据 | 来源 |
 |---|---|
 | token 用量 / 缓存命中率 | `~/.kimi-code/sessions/**/wire.jsonl` 里的 usage 记录（增量偏移缓存，只解析新增字节） |
-| 5 小时 / 7 天额度 | Kimi Code CLI 本地服务 `GET /api/v1/oauth/usage`（Bearer `~/.kimi-code/server.token`，自动发现最新实例） |
+| 5 小时 / 7 天额度 | 优先 Kimi Code CLI 本地服务 `GET /api/v1/oauth/usage`（Bearer `~/.kimi-code/server.token`，自动发现最新实例）；CLI 不可用时回退到 Kimi Work 云端 `GetSubscriptionStats` 的 `ratelimitCode5h` / `ratelimitCode7d`（令牌来自本机 Kimi 桌面端存储） |
 | 会员级别 / 昵称 | 同上 `GET /api/v1/oauth/userinfo` |
-| 月度额度 | Kimi 官网云端接口，令牌来自本机 Kimi 桌面端存储；桌面端离线时回落到本地缓存值或显示 `--` |
+| 月度额度 | Kimi Work 云端 `GetSubscriptionStats` 的 `subscriptionBalance`，令牌来自本机 Kimi 桌面端存储；桌面端离线时回落到本地缓存值或显示 `--` |
 
 说明：
 
 - **缓存写恒为 0 属正常**：Kimi 只上报缓存命中读取量（`inputCacheRead`），不上报创建量，界面以马赛克块占位。
-- 本地 CLI 服务未运行时，5h/7d 显示「不可用」，其余板块不受影响。
+- 本地 CLI 服务未运行时，5h/7d 自动改用 Kimi Work 云端接口；云端凭据也不可用时才显示「不可用」，其余板块不受影响。
 - 聚合缓存 `usage_cache.json` 按显示窗口裁剪（天级 35 天、分钟级 2 小时），体积 bounded，损坏自动重建。
 
 ## 隐私

@@ -1394,24 +1394,51 @@ def api_get(path, srv):
         return json.loads(resp.read().decode("utf-8"))
 
 
-def fetch_quota():
+def fetch_cloud_stats():
+    for tok in read_tokens()[:3]:
+        try:
+            req = urllib.request.Request(
+                CLOUD_URL, data=b"{}",
+                headers={"Authorization": "Bearer " + tok,
+                         "Content-Type": "application/json"})
+            with urllib.request.urlopen(req, timeout=CLOUD_TIMEOUT) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+            if isinstance(data, dict):
+                return data
+        except Exception:
+            continue
+    return None
+
+
+def fetch_quota(cloud_stats=None):
+    """Kimi Code 本地额度优先；不可用时回退到 Kimi Work 云端同账号额度。"""
+    def conv(u):
+        iso = u.get("resetAt")
+        try:
+            dt = datetime.fromisoformat(iso.replace("Z", "+00:00")).astimezone()
+            local = dt.strftime("%m-%d %H:%M")
+        except Exception:
+            local = iso or "--"
+        return {"usedRatio": float(u.get("usedRatio", 0)), "resetAt": iso, "resetLocal": local}
+
     try:
         srv = local_server()
-        if not srv:
-            return {"ok": False}
-        data = api_get("/api/v1/oauth/usage", srv)
-        usages = data["data"]["quota"]["usages"]
-
-        def conv(u):
-            iso = u.get("resetAt")
-            try:
-                dt = datetime.fromisoformat(iso.replace("Z", "+00:00")).astimezone()
-                local = dt.strftime("%m-%d %H:%M")
-            except Exception:
-                local = iso or "--"
-            return {"usedRatio": float(u.get("usedRatio", 0)), "resetAt": iso, "resetLocal": local}
-
-        return {"ok": True, "limit5h": conv(usages["limit5h"]), "limit7d": conv(usages["limit7d"])}
+        if srv:
+            data = api_get("/api/v1/oauth/usage", srv)
+            usages = data["data"]["quota"]["usages"]
+            return {"ok": True, "source": "kimi-code",
+                    "limit5h": conv(usages["limit5h"]), "limit7d": conv(usages["limit7d"])}
+    except Exception:
+        pass
+    if cloud_stats is None:
+        cloud_stats = fetch_cloud_stats()
+    try:
+        q5, q7 = cloud_stats["ratelimitCode5h"], cloud_stats["ratelimitCode7d"]
+        if q5.get("ratio") is None or q7.get("ratio") is None:
+            raise ValueError("no cloud rate limits")
+        return {"ok": True, "source": "kimi-work",
+                "limit5h": conv({"usedRatio": q5["ratio"], "resetAt": q5.get("resetTime")}),
+                "limit7d": conv({"usedRatio": q7["ratio"], "resetAt": q7.get("resetTime")})}
     except Exception:
         return {"ok": False}
 
@@ -1470,36 +1497,30 @@ def read_tokens():
     return candidates
 
 
-def fetch_monthly():
+def fetch_monthly(cloud_stats=None):
     """云端月度额度。云端 JWT 仅 ~14 分钟且随桌面端刷新，常失败：
     成功写 dashboard_cache.json；失败回退缓存（标注更新时间）；再无则 used=None。"""
-    for tok in read_tokens()[:3]:
+    try:
+        data = cloud_stats if cloud_stats is not None else fetch_cloud_stats()
+        bal = data.get("subscriptionBalance") or {}
+        if bal.get("amountUsedRatio") is None:
+            raise ValueError("no amountUsedRatio")
+        result = {"used": float(bal["amountUsedRatio"]),
+                  "expire": bal.get("expireTime") or "",
+                  "expireLocal": iso_local(bal.get("expireTime") or ""),
+                  "cached": False, "fetchedAt": local_dt().strftime("%H:%M")}
         try:
-            req = urllib.request.Request(
-                CLOUD_URL, data=b"{}",
-                headers={"Authorization": "Bearer " + tok,
-                         "Content-Type": "application/json"})
-            with urllib.request.urlopen(req, timeout=CLOUD_TIMEOUT) as resp:
-                data = json.loads(resp.read().decode("utf-8"))
-            bal = data.get("subscriptionBalance") or {}
-            if bal.get("amountUsedRatio") is None:
-                raise ValueError("no amountUsedRatio")
-            result = {"used": float(bal["amountUsedRatio"]),
-                      "expire": bal.get("expireTime") or "",
-                      "expireLocal": iso_local(bal.get("expireTime") or ""),
-                      "cached": False, "fetchedAt": local_dt().strftime("%H:%M")}
-            try:
-                tmp = CACHE_FILE + ".tmp"
-                with open(tmp, "w", encoding="utf-8") as f:
-                    json.dump({"used": result["used"],
-                               "expire": bal.get("expireTime") or "",
-                               "fetched_at": time.time()}, f)
-                os.replace(tmp, CACHE_FILE)
-            except OSError:
-                pass
-            return result
-        except Exception:
-            continue
+            tmp = CACHE_FILE + ".tmp"
+            with open(tmp, "w", encoding="utf-8") as f:
+                json.dump({"used": result["used"],
+                           "expire": bal.get("expireTime") or "",
+                           "fetched_at": time.time()}, f)
+            os.replace(tmp, CACHE_FILE)
+        except OSError:
+            pass
+        return result
+    except Exception:
+        pass
     try:
         with open(CACHE_FILE, encoding="utf-8") as f:
             c = json.load(f)
@@ -1581,6 +1602,7 @@ def compute():
 
         hit_all = hit(tot["read"], tot["create"], tot["other"])
 
+    cloud_stats = fetch_cloud_stats()
     return {
         "generatedAt": now.strftime("%Y-%m-%d %H:%M:%S"),
         "generatedNo": now.strftime("%m%d"),
@@ -1591,9 +1613,9 @@ def compute():
         "hourly": hourly,
         "days": day_list,
         "workspaces": workspaces,
-        "quota": fetch_quota(),
+        "quota": fetch_quota(cloud_stats),
         "user": fetch_userinfo(),
-        "monthly": fetch_monthly(),
+        "monthly": fetch_monthly(cloud_stats),
     }
 
 
