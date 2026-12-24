@@ -1,5 +1,29 @@
 # Changelog
 
+## 2026-12-24 — 移除 7 天额度、本地月度额度、MAGI 三贤者表决与增量扫描修复
+
+### 额度数据源调整（适配官方取消 7 天限制）
+
+- 移除「7 天 BALTHASAR」整行额度、倒计时、时间细轨及所有 `limit7d` / `ratelimitCode7d` 计算；本地 `/api/v1/oauth/usage` 服务端已不再下发 `limit7d`，改为下发 `limit5h` / `monthTotal` / `monthCode`
+- 5 小时额度继续优先取本地 `limit5h`（缺失时才回退云端 `ratelimitCode5h`）
+- 月度大条改为主用本地 `monthTotal`，替代原先常因桌面端 JWT 仅约 14 分钟有效而只能显示过期缓存的云端 `subscriptionBalance`；本地接口命中时不再发起云端 `GetSubscriptionStats` 请求
+- 三贤者第三栏 `WORK MONTH` 与 CLI 官方口径一致，按 `monthTotal - monthCode` 计算
+
+### MAGI 三贤者表决（TRI-VOTE）
+
+- 额度卡片底部新增三贤者表决面板：`MELCHIOR·1`（`5H LIMIT`）、`BALTHASAR·2`（`CODE MONTH`）、`CASPER·3`（`WORK MONTH`）
+- 各单元按用量 <60% / 60–85% / ≥85% 投出 `可決`（橙）/ `条件`（琥珀，慢闪灯）/ `否決`（红，快闪灯），配 10 段阈值条、EVA 明朝体投票字与底部裁决汇总（`FIELD STABLE` / `CAUTION` / `ALERT`）；整块吸底与右侧「今日」卡片底边对齐
+- 两把额度尺增加 60%（WARN）与 85%（CRIT）竖虚线阈值标记
+- 三贤者卡片增加悬停反色：底色填充当前状态色，文字、方灯与刻度条反转为深色，光标为十字准星
+
+### 修复
+
+- **半行 JSON 吞记录**：`wire.jsonl` 末尾未写完的半行导致 `json.loads` 失败，但 `offset` 仍推进到 EOF，后续补全后永久漏记该条 usage；现改为逐行 `readline()`，仅对完整 `\n` 行推进 `offset`
+- **文件变小重扫重复计数**：文件被截断/重写（`size < offset`）时原代码从 0 重读并叠加到已有 `tot/days/wss`，造成历史 token 翻倍；现检测到任一被追踪文件变小时先清空聚合缓存再全量重扫一次
+- **单行脏数据导致接口持续失败**：`usage` 数值字段非数字（`ValueError`）或旧缓存 `days` 缺 `hourly`（`KeyError`）会逃出只捕获 `OSError` 的扫描循环，使整次扫描与 `/api/data` 每分钟持续崩溃；现单条坏记录跳过，`hourly` 长度/类型异常时自动归一化为 24 格
+- **HTTP 健壮性**：`/api/data` 在 `compute()` 异常时返回 HTTP 500 JSON 而非直接断开连接；路由匹配忽略查询字符串（`/index.html?...` 正常返回 200）
+- **界面细节**：补 `<link rel="icon" href="data:,">` 消除 `/favicon.ico` 404 控制台报错；`setFlap` 首次渲染也正确包裹 `.mosaic` 马赛克样式
+
 ## 2026-11-11 — 5h / Weekly 额度云端回退
 
 - 保留 Kimi Code CLI 本地接口为首选数据源，并通过 `quota.source=kimi-code` 标识；原有取数方式不变

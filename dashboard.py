@@ -37,6 +37,7 @@ HTML = r"""<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
+<link rel="icon" href="data:,">
 <title>Kimi Code 计量台</title>
 <style>
 /* EVA UI skill tokens — references/tokens.md 原值 */
@@ -279,6 +280,43 @@ h2 .en{color:var(--muted); font-weight:normal; font-size:11px; letter-spacing:0.
 .rulerbox{border:1px solid var(--line); padding:3px; margin:6px 0 8px; position:relative; overflow:hidden;}
 .rulerbox::after{content:""; position:absolute; top:0; bottom:0; width:14px; left:-16px; pointer-events:none;
   background:rgba(255,209,102,0.12); animation:scanx 5s linear infinite;}
+.rulerbox .th{position:absolute; top:2px; bottom:2px; width:0; border-left:1px dashed rgba(255,159,67,0.6); pointer-events:none; z-index:2;}
+.rulerbox .th.t85{border-left-color:rgba(255,77,56,0.75);}
+/* MAGI 三贤者表决：三单元独立投票 + 汇总行，吸底对齐右侧面板 */
+section.quota>.frame{display:flex; flex-direction:column;}
+.magidelib{margin-top:auto; padding-top:10px;}
+.mdbar{display:flex; align-items:center; gap:10px; margin-bottom:7px;}
+.mdbar .stripe{flex:1; height:7px; background:repeating-linear-gradient(-60deg, rgba(255,122,26,0.8) 0 5px, rgba(255,122,26,0.12) 5px 10px);}
+.mdbar .mdtitle{font-family:"Bahnschrift",Consolas,monospace; font-size:10px; letter-spacing:2px; color:var(--command); white-space:nowrap;}
+.mdgrid{display:grid; grid-template-columns:repeat(3,1fr); gap:8px;}
+.munit{border:1px solid var(--line); border-top:2px solid var(--command); background:rgba(255,122,26,0.04); padding:6px 8px 7px;}
+.munit.warn{border-top-color:var(--warning); background:rgba(255,159,67,0.08);}
+.munit.bad{border-top-color:var(--critical); background:rgba(255,77,56,0.10);}
+.muh{display:flex; justify-content:space-between; align-items:center; font:9px/1 "Bahnschrift",Consolas,monospace; letter-spacing:1.5px; color:var(--muted);}
+.mudot{width:6px; height:6px; background:var(--command);}
+.munit.warn .mudot{background:var(--warning); animation:blink 1.2s steps(1) infinite;}
+.munit.bad .mudot{background:var(--critical); animation:blink .6s steps(1) infinite;}
+.mubody{display:flex; justify-content:space-between; align-items:center; margin:5px 0 6px; gap:6px;}
+.muvote{font-family:"EvaJian","SourceHanSerifSC EvaJian","Yu Mincho","YuMincho","MS Mincho",serif; font-size:22px; font-weight:700; letter-spacing:2px; color:var(--command); line-height:1.05;}
+.munit.warn .muvote{color:var(--warning);}
+.munit.bad .muvote{color:var(--critical);}
+.muval{text-align:right; font-family:Consolas,monospace; font-size:13px; color:var(--text); line-height:1.1;}
+.muval small{display:block; font:8px/1.2 "Bahnschrift",Consolas,monospace; letter-spacing:1px; color:var(--muted); margin-bottom:2px;}
+.mbar{display:flex; gap:2px;}
+.mbar i{flex:1; height:5px; border:1px solid rgba(111,46,31,0.8);}
+.mbar i.on{background:var(--command); border-color:var(--command);}
+.munit.warn .mbar i.on{background:var(--warning); border-color:var(--warning);}
+.munit.bad .mbar i.on{background:var(--critical); border-color:var(--critical);}
+.mcons{display:flex; justify-content:space-between; align-items:baseline; margin-top:7px; padding-right:22px; font-family:"Bahnschrift",Consolas,monospace; font-size:10px; letter-spacing:1.5px; color:var(--muted);}
+.mcons b{color:var(--command); font-weight:normal;}
+.munit{transition:background-color .12s steps(2), border-color .12s steps(2); cursor:crosshair;}
+.munit:hover, .munit.warn:hover, .munit.bad:hover{background:var(--command); border-color:var(--command);}
+.munit.warn:hover{background:var(--warning); border-color:var(--warning);}
+.munit.bad:hover{background:var(--critical); border-color:var(--critical);}
+.munit:hover .muh, .munit:hover .muvote, .munit:hover .muval, .munit:hover .muval small{color:#1a0b04;}
+.munit:hover .mudot{background:#1a0b04; animation:none;}
+.munit:hover .mbar i{border-color:rgba(26,11,4,0.4);}
+.munit:hover .mbar i.on{background:#1a0b04; border-color:#1a0b04;}
 /* 柱图 */
 @keyframes rise{from{transform:scaleY(0);} to{transform:scaleY(1);}}
 @keyframes pulselive{0%,100%{opacity:1;} 50%{opacity:0.4;}}
@@ -448,17 +486,9 @@ table.titleblock td.tb-label{color:var(--muted); font-size:11px; letter-spacing:
           <div class="rulerbox">
             <div class="tickruler" id="q5t"></div>
             <div class="tltrack" id="tl5"><div class="tlfill"></div></div>
+            <span class="th" style="left:60%"></span><span class="th t85" style="left:85%"></span>
           </div>
           <div class="qsub"><span class="reset" id="q5r">重置 --</span><b class="cd num" id="cd5">--</b></div>
-          <div class="row">
-            <span class="qname">7 天<span class="magi">BALTHASAR</span></span>
-            <span class="v pct" id="q7p">--</span>
-          </div>
-          <div class="rulerbox">
-            <div class="tickruler" id="q7t"></div>
-            <div class="tltrack" id="tl7"><div class="tlfill"></div></div>
-          </div>
-          <div class="qsub"><span class="reset" id="q7r">重置 --</span><b class="cd num" id="cd7">--</b></div>
           <div class="row">
             <span class="qname">本月<span class="magi">CASPER</span></span>
             <span class="v pct" id="qmp">--</span>
@@ -466,10 +496,26 @@ table.titleblock td.tb-label{color:var(--muted); font-size:11px; letter-spacing:
           <div class="rulerbox">
             <div class="tickruler" id="qmt"></div>
             <div class="tltrack" id="tlm"><div class="tlfill"></div></div>
+            <span class="th" style="left:60%"></span><span class="th t85" style="left:85%"></span>
           </div>
           <div class="qsub"><span class="reset" id="qmr"></span><b class="cd num" id="cdm">--</b></div>
-          <div class="label" id="qleft"></div>
-          <div class="mini">THRESH <span style="color:var(--critical);">■</span>≥85 CRIT · <span style="color:var(--warning);">■</span>≥60 WARN · RULER=用量 · TRACK=剩余 · CYCLE 5H/7D/30D</div>
+          <div class="label" style="height:20px"></div>
+          <div class="mini">THRESH <span style="color:var(--warning);">┆</span>60% WARN · <span style="color:var(--critical);">┆</span>85% CRIT · RULER=用量 · TRACK=剩余 · CYCLE 5H/30D</div>
+          <div class="magidelib">
+            <div class="mdbar"><span class="mdtitle">MAGI 三賢者決議 · TRI-VOTE</span><span class="stripe"></span><span class="mdtitle">DELIBERATION</span></div>
+            <div class="mdgrid" id="mdgrid">
+              <div class="munit"><div class="muh"><span>MELCHIOR·1</span><span class="mudot"></span></div>
+                <div class="mubody"><span class="muvote">--</span><div class="muval"><small>5H LIMIT</small><span>--</span></div></div>
+                <div class="mbar"></div></div>
+              <div class="munit"><div class="muh"><span>BALTHASAR·2</span><span class="mudot"></span></div>
+                <div class="mubody"><span class="muvote">--</span><div class="muval"><small>CODE MONTH</small><span>--</span></div></div>
+                <div class="mbar"></div></div>
+              <div class="munit"><div class="muh"><span>CASPER·3</span><span class="mudot"></span></div>
+                <div class="mubody"><span class="muvote">--</span><div class="muval"><small>WORK MONTH</small><span>--</span></div></div>
+                <div class="mbar"></div></div>
+            </div>
+            <div class="mcons"><span>MAGI CONSENSUS · 第2種機密</span><b id="mcons">--</b></div>
+          </div>
         </div>
       </section>
 
@@ -610,7 +656,7 @@ function setFlap(el,txt,force){
   if(!el) return;
   var old=el._fv;
   el._fv=txt;
-  if(old==null){ el.textContent=txt; return; }
+  if(old==null){ el.innerHTML=esc(txt).replaceAll('▓','<span class="mosaic">▓</span>'); return; }
   if(old===txt && !force) return;
   if(old!==txt) el._flapChangedAt=Date.now();
   var len=Math.max(old.length,txt.length);
@@ -626,8 +672,8 @@ function setFlap(el,txt,force){
   }
   el.innerHTML=html.replaceAll('▓','<span class="mosaic">▓</span>');
 }
-/* 30s 强制翻牌节拍：8 组按固定次序错峰 1.5s，近 2s 内真变过的组跳过 */
-var FLAPG=['q5p','q7p','qmp','tin','tout','tcache','tturns','thit'];
+/* 30s 强制翻牌节拍：7 组按固定次序错峰 1.5s，近 2s 内真变过的组跳过 */
+var FLAPG=['q5p','qmp','tin','tout','tcache','tturns','thit'];
 var FLAPCYCLE=30000, FLAPSTAG=1500;
 function flapSchedule(){
   var now=Date.now();
@@ -643,7 +689,7 @@ function flapSchedule(){
 }
 
 /* 重置倒计时：时间戳存这里，render 时刷新，1s ticker 只读（不与 60s 轮询争抢） */
-var CD={q5:null,q7:null,qm:null};
+var CD={q5:null,qm:null};
 /* SYNC RATE 示波器（EVA 原版监视屏复刻）：10 条同频正弦波（驾驶员 5 + EVA机体 5）画在 <canvas> 上。
    原版致密织带的机理 = 荧光屏余辉的时间累积：各波相位在基础偏移上叠加慢速游走，
    destination-out 拖尾把游走轨迹累积成织带（透镜亮区 = 游走转向处的驻留）。
@@ -785,14 +831,10 @@ function cdFmt(ms){
 }
 function tickCd(){
   var now=Date.now();
-  var e5=document.getElementById('cd5'), e7=document.getElementById('cd7'), em=document.getElementById('cdm');
+  var e5=document.getElementById('cd5'), em=document.getElementById('cdm');
   if(e5){
     if(CD.q5==null){ e5.textContent='--'; e5.className='cd num'; }
     else{ var m5=CD.q5-now; e5.textContent=cdFmt(m5); e5.className='cd num'+((m5>=0&&m5<600000)?' crit':''); }
-  }
-  if(e7){
-    if(CD.q7==null){ e7.textContent='--'; e7.className='cd num'; }
-    else{ e7.textContent=cdFmt(CD.q7-now); e7.className='cd num'; }
   }
   if(em){
     if(CD.qm==null){ em.textContent='--'; em.className='cd num'; }
@@ -800,7 +842,6 @@ function tickCd(){
   }
   // 时间细轨：与倒计时同一节拍排空（用量槽内的 4px 弱化单线）
   tlTick('tl5',CD.q5==null?null:CD.q5-now,5*3600*1000);
-  tlTick('tl7',CD.q7==null?null:CD.q7-now,7*86400*1000);
   tlTick('tlm',CD.qm==null?null:CD.qm-now,30*86400*1000);
 }
 function tlTick(id,ms,cyc){
@@ -1047,25 +1088,17 @@ function render(d){
   var q=d.quota;
   if(q&&q.ok){
     CD.q5=Date.parse(q.limit5h.resetAt)||null;
-    CD.q7=Date.parse(q.limit7d.resetAt)||null;
     setFlap(document.getElementById('q5p'),'已用 '+pct(q.limit5h.usedRatio,1));
     document.getElementById('q5p').className='v pct '+cls(q.limit5h.usedRatio);
-    setFlap(document.getElementById('q7p'),'已用 '+pct(q.limit7d.usedRatio,1));
-    document.getElementById('q7p').className='v pct '+cls(q.limit7d.usedRatio);
     document.getElementById('q5r').textContent='剩 '+pct(1-q.limit5h.usedRatio,1)+' · 重置 '+q.limit5h.resetLocal;
-    document.getElementById('q7r').textContent='剩 '+pct(1-q.limit7d.usedRatio,1)+' · 重置 '+q.limit7d.resetLocal;
     ruler(document.getElementById('q5t'),q.limit5h.usedRatio,animKey('r5',''+q.limit5h.usedRatio));
-    ruler(document.getElementById('q7t'),q.limit7d.usedRatio,animKey('r7',''+q.limit7d.usedRatio));
-    document.getElementById('qleft').textContent='';
   }else{
-    CD.q5=null; CD.q7=null;
+    CD.q5=null;
     setFlap(document.getElementById('q5p'),'不可用');
-    setFlap(document.getElementById('q7p'),'不可用');
-    document.getElementById('q5r').textContent=''; document.getElementById('q7r').textContent='';
-    ruler(document.getElementById('q5t'),0); ruler(document.getElementById('q7t'),0);
-    document.getElementById('qleft').textContent='额度接口暂不可用';
+    document.getElementById('q5r').textContent='';
+    ruler(document.getElementById('q5t'),0);
   }
-  var worst=Math.max(q&&q.ok?q.limit5h.usedRatio:0, q&&q.ok?q.limit7d.usedRatio:0, (d.monthly&&d.monthly.used!=null)?d.monthly.used:0);
+  var worst=Math.max(q&&q.ok?q.limit5h.usedRatio:0, (d.monthly&&d.monthly.used!=null)?d.monthly.used:0);
   var cq=document.getElementById('chipq');
   if(cq){
     cq.textContent='MAGI '+(worst*100).toFixed(1)+'%';
@@ -1080,7 +1113,7 @@ function render(d){
     setFlap(qmp,'已用 '+pct(m.used,1));
     qmp.className='v pct '+cls(m.used);
     qmr.textContent='剩 '+pct(1-m.used,1)
-      +(m.expireLocal?' · 到期 '+m.expireLocal:'')
+      +(m.expireLocal?' · 重置 '+m.expireLocal:'')
       +(m.cached?' · 更新于 '+(m.fetchedAt||'--'):'');
     ruler(document.getElementById('qmt'),m.used,animKey('rm',''+m.used));
   }else{
@@ -1090,8 +1123,33 @@ function render(d){
     ruler(document.getElementById('qmt'),0,false);
   }
   });
+  sect('magivote',function(){
+    var m=d.monthly||{}, q=d.quota||{};
+    var vals=[
+      (q.ok&&q.limit5h)?q.limit5h.usedRatio:null,
+      (m.codeUsed!=null)?m.codeUsed:null,
+      (m.used!=null&&m.codeUsed!=null)?Math.max(0,m.used-m.codeUsed):null
+    ];
+    var units=document.querySelectorAll('#mdgrid .munit'), okCnt=0, badCnt=0, warnCnt=0;
+    for(var i=0;i<units.length;i++){
+      var r=vals[i], u=units[i];
+      var st=r==null?'':(r>=0.85?'bad':(r>=0.6?'warn':''));
+      u.className='munit'+((st||r==null)?' '+st:'');
+      u.querySelector('.muvote').textContent=r==null?'保留':(st==='bad'?'否決':(st==='warn'?'条件':'可決'));
+      u.querySelector('.muval span').textContent=r==null?'--':pct(r,1);
+      var mb=u.querySelector('.mbar'); mb.innerHTML='';
+      var on=r==null?0:Math.round(Math.max(0,Math.min(1,r))*10);
+      for(var j=0;j<10;j++){ var cell=document.createElement('i'); if(j<on) cell.className='on'; mb.appendChild(cell); }
+      if(st==='bad') badCnt++; else if(st==='warn') warnCnt++; else okCnt++;
+    }
+    var mc=document.getElementById('mcons');
+    if(mc){
+      mc.textContent='可決 '+okCnt+'/3'+(warnCnt?' · 条件 '+warnCnt:'')+(badCnt?' · 否決 '+badCnt:'')+(badCnt?' · ALERT':(warnCnt?' · CAUTION':' · FIELD STABLE'));
+      mc.style.color=badCnt?'var(--critical)':(warnCnt?'var(--warning)':'');
+    }
+  });
   sect('rail',function(){
-  var worst=Math.max(d.quota&&d.quota.ok?d.quota.limit5h.usedRatio:0, d.quota&&d.quota.ok?d.quota.limit7d.usedRatio:0, (d.monthly&&d.monthly.used!=null)?d.monthly.used:0);
+  var worst=Math.max(d.quota&&d.quota.ok?d.quota.limit5h.usedRatio:0, (d.monthly&&d.monthly.used!=null)?d.monthly.used:0);
   var r1=document.getElementById('rail1');
   if(r1) r1.textContent=(d.quota&&d.quota.ok)?'LINK OK':'DOWN';
   var r2=document.getElementById('rail2');
@@ -1299,6 +1357,8 @@ def fold_event(cache, ws, dt, u, today_key):
     d["cacheCreate"] += cc
     d["turns"] += 1
     if dkey == today_key:
+        if not isinstance(d.get("hourly"), list) or len(d["hourly"]) != 24:
+            d["hourly"] = [0] * 24
         d["hourly"][dt.hour] += total
 
     w = cache["wss"].setdefault(ws, {}).setdefault(
@@ -1317,53 +1377,65 @@ def fold_event(cache, ws, dt, u, today_key):
 
 
 def scan_session_files(cache, today_key):
-    """增量扫描所有 wire.jsonl：offset+mtime 未变则只读尾部，否则整读"""
+    """增量扫描所有 wire.jsonl：追加只读新增字节；文件截断/变小时清空聚合重扫，避免重复计数"""
+    paths = []
     for root in ROOTS:
-        if not os.path.isdir(root):
+        if os.path.isdir(root):
+            paths.extend(glob.glob(os.path.join(root, "*", "*", "agents", "*", "wire.jsonl")))
+    for path in paths:
+        info = cache["files"].get(path)
+        try:
+            if info and os.path.getsize(path) < info.get("offset", 0):
+                fresh = empty_usage_cache()
+                cache.clear()
+                cache.update(fresh)
+                break
+        except OSError:
             continue
-        for path in glob.glob(os.path.join(root, "*", "*", "agents", "*", "wire.jsonl")):
-            parts = path.split(os.sep)
-            ws = parts[len(parts) - 5]
-            try:
-                st = os.stat(path)
-            except OSError:
-                cache["files"].pop(path, None)
-                continue
-            info = cache["files"].get(path)
-            # 追加型日志：size >= offset 即只读尾部新字节（mtime 每次追加都会变，
-            # 不能作为整读判据，否则历史事件会被重复计入）；size < offset 视为截断/轮换，整读重计
-            start = 0
-            if info and st.st_size >= info.get("offset", 0) > 0:
-                start = info["offset"]
-            try:
-                with open(path, "rb") as f:
-                    f.seek(start)
-                    for raw in f:
-                        if b'"usage"' not in raw:
-                            continue
-                        try:
-                            obj = json.loads(raw)
-                        except Exception:
-                            continue
-                        usage = obj.get("usage")
-                        ts = obj.get("time")
-                        if usage is None:
-                            msg = obj.get("message")
-                            if isinstance(msg, dict):
-                                usage = (msg.get("meta") or {}).get("usage")
-                                ts = obj.get("time") or msg.get("time")
-                        if not isinstance(usage, dict):
-                            continue
-                        try:
-                            ts = int(ts)
-                            dt = datetime.fromtimestamp(ts / 1000, tz=timezone.utc).astimezone()
-                        except (TypeError, ValueError, OverflowError, OSError):
-                            continue
-                        fold_event(cache, ws, dt, usage, today_key)
+    for path in paths:
+        parts = path.split(os.sep)
+        ws = parts[len(parts) - 5]
+        try:
+            st = os.stat(path)
+        except OSError:
+            cache["files"].pop(path, None)
+            continue
+        info = cache["files"].get(path)
+        start = info["offset"] if (info and st.st_size >= info.get("offset", 0) > 0) else 0
+        try:
+            with open(path, "rb") as f:
+                f.seek(start)
+                offset = start
+                while True:
+                    raw = f.readline()
+                    # 末尾半行未写完：offset 停在行首，下轮补全后再解析
+                    if not raw or not raw.endswith(b"\n"):
+                        break
                     offset = f.tell()
-                cache["files"][path] = {"offset": offset, "mtime": st.st_mtime}
-            except OSError:
-                continue
+                    if b'"usage"' not in raw:
+                        continue
+                    try:
+                        obj = json.loads(raw)
+                    except Exception:
+                        continue
+                    usage = obj.get("usage")
+                    ts = obj.get("time")
+                    if usage is None:
+                        msg = obj.get("message")
+                        if isinstance(msg, dict):
+                            usage = (msg.get("meta") or {}).get("usage")
+                            ts = obj.get("time") or msg.get("time")
+                    if not isinstance(usage, dict):
+                        continue
+                    try:
+                        ts = int(ts)
+                        dt = datetime.fromtimestamp(ts / 1000, tz=timezone.utc).astimezone()
+                        fold_event(cache, ws, dt, usage, today_key)
+                    except (TypeError, ValueError, OverflowError, OSError, KeyError, IndexError):
+                        continue
+            cache["files"][path] = {"offset": offset, "mtime": st.st_mtime}
+        except OSError:
+            continue
 
 
 def local_server():
@@ -1411,9 +1483,11 @@ def fetch_cloud_stats():
 
 
 def fetch_quota(cloud_stats=None):
-    """Kimi Code 本地额度优先；不可用时回退到 Kimi Work 云端同账号额度。"""
+    """Kimi Code 本地额度优先（含 5h / monthTotal / monthCode）；不可用时回退 Kimi Work 云端。"""
     def conv(u):
-        iso = u.get("resetAt")
+        if not isinstance(u, dict) or u.get("usedRatio") is None:
+            return None
+        iso = u.get("resetAt") or ""
         try:
             dt = datetime.fromisoformat(iso.replace("Z", "+00:00")).astimezone()
             local = dt.strftime("%m-%d %H:%M")
@@ -1426,19 +1500,23 @@ def fetch_quota(cloud_stats=None):
         if srv:
             data = api_get("/api/v1/oauth/usage", srv)
             usages = data["data"]["quota"]["usages"]
-            return {"ok": True, "source": "kimi-code",
-                    "limit5h": conv(usages["limit5h"]), "limit7d": conv(usages["limit7d"])}
+            l5 = conv(usages.get("limit5h"))
+            if l5:
+                return {"ok": True, "source": "kimi-code",
+                        "limit5h": l5,
+                        "monthTotal": conv(usages.get("monthTotal")),
+                        "monthCodeRatio": (usages.get("monthCode") or {}).get("usedRatio")}
     except Exception:
         pass
     if cloud_stats is None:
         cloud_stats = fetch_cloud_stats()
     try:
-        q5, q7 = cloud_stats["ratelimitCode5h"], cloud_stats["ratelimitCode7d"]
-        if q5.get("ratio") is None or q7.get("ratio") is None:
+        q5 = (cloud_stats or {}).get("ratelimitCode5h") or {}
+        if q5.get("ratio") is None:
             raise ValueError("no cloud rate limits")
         return {"ok": True, "source": "kimi-work",
                 "limit5h": conv({"usedRatio": q5["ratio"], "resetAt": q5.get("resetTime")}),
-                "limit7d": conv({"usedRatio": q7["ratio"], "resetAt": q7.get("resetTime")})}
+                "monthTotal": None, "monthCodeRatio": None}
     except Exception:
         return {"ok": False}
 
@@ -1497,12 +1575,19 @@ def read_tokens():
     return candidates
 
 
-def fetch_monthly(cloud_stats=None):
-    """云端月度额度。云端 JWT 仅 ~14 分钟且随桌面端刷新，常失败：
-    成功写 dashboard_cache.json；失败回退缓存（标注更新时间）；再无则 used=None。"""
+def fetch_monthly(quota=None, cloud_stats=None):
+    """优先用 Kimi Code 本地 monthTotal（含 monthCode 拆分）；回退云端 subscriptionBalance + 缓存。"""
+    mt = (quota or {}).get("monthTotal")
+    if mt:
+        return {"used": mt["usedRatio"],
+                "expire": mt.get("resetAt") or "",
+                "expireLocal": mt.get("resetLocal") or "",
+                "codeUsed": quota.get("monthCodeRatio"),
+                "cached": False, "fetchedAt": local_dt().strftime("%H:%M")}
+    if cloud_stats is None:
+        cloud_stats = fetch_cloud_stats()
     try:
-        data = cloud_stats if cloud_stats is not None else fetch_cloud_stats()
-        bal = data.get("subscriptionBalance") or {}
+        bal = (cloud_stats or {}).get("subscriptionBalance") or {}
         if bal.get("amountUsedRatio") is None:
             raise ValueError("no amountUsedRatio")
         result = {"used": float(bal["amountUsedRatio"]),
@@ -1602,7 +1687,7 @@ def compute():
 
         hit_all = hit(tot["read"], tot["create"], tot["other"])
 
-    cloud_stats = fetch_cloud_stats()
+    quota = fetch_quota()
     return {
         "generatedAt": now.strftime("%Y-%m-%d %H:%M:%S"),
         "generatedNo": now.strftime("%m%d"),
@@ -1613,9 +1698,9 @@ def compute():
         "hourly": hourly,
         "days": day_list,
         "workspaces": workspaces,
-        "quota": fetch_quota(cloud_stats),
+        "quota": quota,
         "user": fetch_userinfo(),
-        "monthly": fetch_monthly(cloud_stats),
+        "monthly": fetch_monthly(quota),
     }
 
 
@@ -1624,17 +1709,22 @@ class Handler(BaseHTTPRequestHandler):
         pass
 
     def do_GET(self):
-        if self.path in ("/", "/index.html"):
+        path = self.path.split("?", 1)[0]
+        if path in ("/", "/index.html"):
             body = HTML.encode("utf-8")
             self.send_response(200)
             self.send_header("Content-Type", "text/html; charset=utf-8")
-        elif self.path == "/api/data":
-            body = json.dumps(compute(), ensure_ascii=False).encode("utf-8")
-            self.send_response(200)
-            self.send_header("Content-Type", "application/json; charset=utf-8")
-        elif self.path.startswith("/kimi-") and self.path.endswith(".png"):
+        elif path == "/api/data":
             try:
-                with open(os.path.join(APP_DIR, os.path.basename(self.path)), "rb") as f:
+                body = json.dumps(compute(), ensure_ascii=False).encode("utf-8")
+                self.send_response(200)
+            except Exception as e:
+                body = json.dumps({"error": str(e)}, ensure_ascii=False).encode("utf-8")
+                self.send_response(500)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+        elif path.startswith("/kimi-") and path.endswith(".png"):
+            try:
+                with open(os.path.join(APP_DIR, os.path.basename(path)), "rb") as f:
                     body = f.read()
                 self.send_response(200)
                 self.send_header("Content-Type", "image/png")
