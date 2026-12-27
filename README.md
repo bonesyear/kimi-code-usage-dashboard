@@ -2,7 +2,7 @@
 
 一个零依赖、单文件的 **Kimi Code 本地用量仪表盘**——扫描本机 `wire.jsonl` 会话日志，在浏览器里打开一个 EVA/NERV 风格的实时监控台。数据不出本机，服务只监听 `127.0.0.1`。
 
-![screenshot](docs/screenshot.png)
+![screenshot](https://cdn.jsdelivr.net/gh/bonesyear/kimi-code-usage-dashboard@v1.1.0/docs/screenshot.png)
 
 小红书演示视频：https://xhslink.cn/o/8MxSLKWRA2Y
 
